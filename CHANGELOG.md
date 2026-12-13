@@ -4,8 +4,13 @@ All notable changes to LastSeenDiscord are documented here. Versions are listed 
 
 ## [1.2.2]
 
+### Changed
+
+- Add automated Paper 26.4 alpha API compatibility checks while retaining the Paper 26.3 release baseline and a single release JAR.
+
 ### Dependencies
 
+- Update the default Paper API to `26.3.build.277-stable` and pin the experimental compatibility check to `26.4.build.67-alpha`.
 - Update `actions/setup-java` from `6.1.0` to `6.2.0`.
 - Update Gradle wrapper from `9.8.2` to `9.9.1`.
 
