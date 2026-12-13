@@ -11,8 +11,13 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
 }
 
+// Keep the default on the oldest supported Minecraft API line. The override
+// is for compatibility checks only; release builds use the stable default.
+val paperApiVersion = providers.gradleProperty("paperApiVersion")
+    .getOrElse("26.3.build.277-stable")
+
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.244-stable")
+    compileOnly("io.papermc.paper:paper-api:$paperApiVersion")
     implementation("com.google.code.gson:gson:2.15.0")
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))

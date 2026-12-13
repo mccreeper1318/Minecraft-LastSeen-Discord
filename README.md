@@ -117,6 +117,14 @@ Version 1.2.0 raises the supported server baseline to Paper 26.3 while retaining
 ./gradlew clean test build
 ```
 
-The plugin JAR is written to `build/libs/lastseen-discord-<version>.jar`. Pull requests and development branches are verified by GitHub Actions. Publishing a matching `v<version>` GitHub release builds the plugin and attaches both the JAR and its SHA-256 checksum.
+The default build uses Paper API `26.3.build.277-stable` and retains `api-version: '26.3'` with Java 25. CI also compiles and runs the automated tests against Paper API `26.4.build.67-alpha` as an experimental compatibility check:
+
+```bash
+./gradlew clean test build -PpaperApiVersion=26.4.build.67-alpha
+```
+
+The override is for development checks, not distribution. Only the default 26.3 build is uploaded as a CI artifact or used by the release workflow. Alpha API compilation is not confirmation of stable 26.4 runtime compatibility; live-server validation is still needed.
+
+The plugin JAR is written to `build/libs/lastseen-discord-<version>.jar`. Pull requests and development branches are verified by GitHub Actions. Publishing a matching GitHub release builds the plugin and attaches both the JAR and its SHA-256 checksum.
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
