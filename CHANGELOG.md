@@ -7,6 +7,7 @@ All notable changes to LastSeenDiscord are documented here. Versions are listed 
 ### Changed
 
 - Add automated Paper 26.4 alpha API compatibility checks while retaining the Paper 26.3 release baseline and a single release JAR.
+- Clarify Minecraft version compatibility and upgrade instructions without raising the minimum server version.
 
 ### Dependencies
 
