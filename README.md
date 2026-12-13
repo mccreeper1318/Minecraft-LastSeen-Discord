@@ -4,9 +4,13 @@ LastSeenDiscord is a Paper plugin that maintains a Discord webhook message showi
 
 ## Requirements
 
-- Paper 26.3
+- Paper 26.3 (minimum supported server version)
 - Java 25
 - A Discord channel in which you can create a webhook
+
+### Minecraft version compatibility
+
+LastSeenDiscord 1.2.2 retains the Paper 26.3 API baseline and uses a single plugin JAR. The automated build and test suite also passes against the pinned Paper 26.4 alpha API. This is an experimental compatibility check, not confirmation of stable 26.4 runtime support. No separate 26.4 JAR is needed; confirm compatibility on a live server before advertising 26.4 as supported.
 
 ## Installation
 
@@ -88,13 +92,13 @@ The deprecated `discord.message-ids` and `discord.message-id` values are retaine
 ## Updating from an older version
 
 1. Stop the server.
-2. Update the server to Paper 26.3 if it is still running Paper 26.2 or earlier.
-3. Back up `plugins/LastSeenDiscord`.
-4. Replace the old JAR with the new release JAR.
-5. Start the server and confirm that `message-state.json` was created if the plugin already managed Discord messages.
+2. Ensure the server meets the minimum Paper 26.3 and Java 25 requirements. Existing Paper 26.3 servers do not need to upgrade to 26.4.
+3. Back up `plugins/LastSeenDiscord`, including its configuration and `message-state.json` if present.
+4. Replace the old JAR with the new release JAR; keep only one LastSeenDiscord JAR in the plugins directory.
+5. Start the server and confirm that the plugin enables successfully and retains its existing message state.
 6. Run `/lsd sync` and verify that the existing Discord messages update instead of being duplicated.
 
-Version 1.2.0 raises the supported server baseline to Paper 26.3 while retaining Java 25. Existing 1.1.x configuration keys remain compatible with 1.2.0. Newer options such as `updates.event-debounce-seconds` and the player filters use their documented defaults when absent from an older configuration file. The legacy `discord.include-last-login-date` setting is still recognized when `discord.include-last-seen-date` is not explicitly set.
+Version 1.2.2 keeps the Paper 26.3 baseline and requires no configuration or message-state migration when upgrading from 1.2.1. Version 1.2.0 raised the supported server baseline to Paper 26.3 while retaining Java 25. Existing 1.1.x configuration keys remain compatible with 1.2.0. Newer options such as `updates.event-debounce-seconds` and the player filters use their documented defaults when absent from an older configuration file. The legacy `discord.include-last-login-date` setting is still recognized when `discord.include-last-seen-date` is not explicitly set.
 
 ## Troubleshooting
 
@@ -125,6 +129,6 @@ The default build uses Paper API `26.3.build.277-stable` and retains `api-versio
 
 The override is for development checks, not distribution. Only the default 26.3 build is uploaded as a CI artifact or used by the release workflow. Alpha API compilation is not confirmation of stable 26.4 runtime compatibility; live-server validation is still needed.
 
-The plugin JAR is written to `build/libs/lastseen-discord-<version>.jar`. Pull requests and development branches are verified by GitHub Actions. Publishing a matching GitHub release builds the plugin and attaches both the JAR and its SHA-256 checksum.
+The plugin JAR is written to `build/libs/lastseen-discord-<version>.jar`. Pull requests and development branches are verified by GitHub Actions. The release workflow accepts a matching stable tag (for example, `1.2.2`) or prerelease tag (for example, `1.2.2-beta.1`), with or without a leading `v`. It builds a single JAR using the 26.3 API baseline, sets the plugin version to match the release version, and attaches the JAR and its SHA-256 checksum.
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
