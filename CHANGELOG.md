@@ -2,6 +2,13 @@
 
 All notable changes to LastSeenDiscord are documented here. Versions are listed newest first.
 
+## [1.2.2]
+
+### Dependencies
+
+- Update `actions/setup-java` from `6.1.0` to `6.2.0`.
+- Update Gradle wrapper from `9.8.2` to `9.9.1`.
+
 ## [1.2.1]
 
 ### Security
