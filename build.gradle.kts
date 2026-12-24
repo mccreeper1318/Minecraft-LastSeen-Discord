@@ -14,12 +14,14 @@ repositories {
 // Keep the default on the oldest supported Minecraft API line. The override
 // is for compatibility checks only; release builds use the stable default.
 val paperApiVersion = providers.gradleProperty("paperApiVersion")
-    .getOrElse("26.3.build.277-stable")
+    .getOrElse("26.3.build.278-stable")
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperApiVersion")
     implementation("com.google.code.gson:gson:2.15.0")
 
+    // Component formatting tests use the same Paper-provided Adventure API as the plugin.
+    testImplementation("io.papermc.paper:paper-api:$paperApiVersion")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -65,3 +67,4 @@ tasks.register("printVersion") {
         println(project.version)
     }
 }
+

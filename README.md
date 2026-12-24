@@ -10,7 +10,7 @@ LastSeenDiscord is a Paper plugin that maintains a Discord webhook message showi
 
 ### Minecraft version compatibility
 
-LastSeenDiscord 1.2.2 retains the Paper 26.3 API baseline and uses a single plugin JAR. The automated build and test suite also passes against the pinned Paper 26.4 alpha API. This is an experimental compatibility check, not confirmation of stable 26.4 runtime support. No separate 26.4 JAR is needed; confirm compatibility on a live server before advertising 26.4 as supported.
+LastSeenDiscord 1.2.2 retains the Paper 26.3 API baseline and uses a single plugin JAR. CI compiles and runs the automated test suite against Paper 26.3 stable, 26.4 alpha, and 26.4.1 beta. The 26.4 and 26.4.1 checks are experimental API checks, not confirmation of live-server or stable runtime support. The same JAR is intended for all three versions; no separate 26.4 JAR is distributed.
 
 ## Installation
 
@@ -92,7 +92,7 @@ The deprecated `discord.message-ids` and `discord.message-id` values are retaine
 ## Updating from an older version
 
 1. Stop the server.
-2. Ensure the server meets the minimum Paper 26.3 and Java 25 requirements. Existing Paper 26.3 servers do not need to upgrade to 26.4.
+2. Ensure the server meets the minimum Paper 26.3 and Java 25 requirements. Existing Paper 26.3 servers do not need to upgrade to 26.4 or 26.4.1.
 3. Back up `plugins/LastSeenDiscord`, including its configuration and `message-state.json` if present.
 4. Replace the old JAR with the new release JAR; keep only one LastSeenDiscord JAR in the plugins directory.
 5. Start the server and confirm that the plugin enables successfully and retains its existing message state.
@@ -121,14 +121,22 @@ Version 1.2.2 keeps the Paper 26.3 baseline and requires no configuration or mes
 ./gradlew clean test build
 ```
 
-The default build uses Paper API `26.3.build.277-stable` and retains `api-version: '26.3'` with Java 25. CI also compiles and runs the automated tests against Paper API `26.4.build.67-alpha` as an experimental compatibility check:
+The default build uses Paper API `26.3.build.278-stable` and retains `api-version: '26.3'` with Java 25. CI also compiles and runs the automated tests against the final 26.4 alpha API and the pinned 26.4.1 beta API:
 
 ```bash
-./gradlew clean test build -PpaperApiVersion=26.4.build.67-alpha
+./gradlew clean test build -PpaperApiVersion=26.4.build.71-alpha
+./gradlew clean test build -PpaperApiVersion=26.4.1.build.90-beta
 ```
 
-The override is for development checks, not distribution. Only the default 26.3 build is uploaded as a CI artifact or used by the release workflow. Alpha API compilation is not confirmation of stable 26.4 runtime compatibility; live-server validation is still needed.
+The override is for development checks, not distribution. Only the default 26.3 build is uploaded as a CI artifact or used by the release workflow. The alpha and beta jobs do not upload distributable JARs. Live-server validation is still needed; passing CI does not establish runtime compatibility.
 
-The plugin JAR is written to `build/libs/lastseen-discord-<version>.jar`. Pull requests and development branches are verified by GitHub Actions. The release workflow accepts a matching stable tag (for example, `1.2.2`) or prerelease tag (for example, `1.2.2-beta.1`), with or without a leading `v`. It builds a single JAR using the 26.3 API baseline, sets the plugin version to match the release version, and attaches the JAR and its SHA-256 checksum.
+The plugin JAR is written to `build/libs/lastseen-discord-<version>.jar`. Pull requests and development branches are verified by GitHub Actions. The release workflow accepts a matching stable tag (for example, `1.2.2`) or prerelease tag (for example, `1.2.2-beta.1`), with or without a leading `v`. It builds a single JAR using the 26.3 API baseline, sets the plugin version to match the release version, verifies packaged metadata and Java 25 bytecode, and attaches the JAR and its SHA-256 checksum. CI also exercises the same release-packaging script with a beta tag without publishing a release. To run the equivalent check locally using Bash, Python 3, JDK 25 and sha256sum:
+
+```bash
+bash .github/scripts/check-release-packaging.sh
+```
+
+For the 1.2.2 beta, publish `1.2.2-beta.1` as a GitHub prerelease from the intended development commit. The release workflow attaches `lastseen-discord-1.2.2-beta.1.jar` and its `.sha256` checksum. The Paper API version is not part of the release tag.
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
+

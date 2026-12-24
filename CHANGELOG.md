@@ -6,14 +6,17 @@ All notable changes to LastSeenDiscord are documented here. Versions are listed 
 
 ### Changed
 
-- Add automated Paper 26.4 alpha API compatibility checks while retaining the Paper 26.3 release baseline and a single release JAR.
+- Add automated Paper 26.4 alpha and 26.4.1 beta API compatibility checks while retaining the Paper 26.3 release baseline and a single release JAR.
+- Modernize administrative command replies using Adventure Components while preserving text, colors, permissions, and command behavior.
+- Verify beta release packaging without publishing, including versioned JAR metadata, Java 25 bytecode and SHA-256 checksum.
 - Clarify Minecraft version compatibility and upgrade instructions without raising the minimum server version.
 
 ### Dependencies
 
-- Update the default Paper API to `26.3.build.277-stable` and pin the experimental compatibility check to `26.4.build.67-alpha`.
-- Update `actions/setup-java` from `6.1.0` to `6.2.0`.
-- Update Gradle wrapper from `9.8.2` to `9.9.1`.
+- Update the default Paper API to `26.3.build.278-stable` and pin experimental compatibility checks to `26.4.build.71-alpha` and `26.4.1.build.90-beta`.
+- Update `actions/setup-java` from `6.1.0` through `6.2.0` to `6.3.0`.
+- Update `gradle/actions/setup-gradle` from `6.4.1` to `6.5.0`.
+- Update Gradle wrapper from `9.8.2` through `9.9.1` to `9.9.4`.
 
 ## [1.2.1]
 
@@ -150,3 +153,4 @@ All notable changes to LastSeenDiscord are documented here. Versions are listed 
 - Initial release with scheduled, join-triggered, quit-triggered, and manual synchronization.
 - Alphabetical active/inactive player listing through a Discord webhook.
 - `/lastseendiscord reload` and `/lastseendiscord sync` commands with the `/lsd` alias.
+

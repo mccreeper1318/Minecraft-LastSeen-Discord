@@ -22,7 +22,9 @@ jobs:
           - name: build
             paper_api_version: ""
           - name: Paper 26.4 alpha compatibility
-            paper_api_version: "26.4.build.67-alpha"
+            paper_api_version: "26.4.build.71-alpha"
+          - name: Paper 26.4.1 beta compatibility
+            paper_api_version: "26.4.1.build.90-beta"
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,7 +42,7 @@ jobs:
         if: matrix.paper_api_version == ''
         run: ./gradlew clean test build
 
-      - name: Build and test (Paper 26.4 alpha)
+      - name: Build and test (${{ matrix.name }})
         if: matrix.paper_api_version != ''
         env:
           PAPER_API_VERSION: ${{ matrix.paper_api_version }}
@@ -53,3 +55,10 @@ jobs:
           name: LastSeenDiscord-${{ github.sha }}
           path: build/libs/lastseen-discord-*.jar
           if-no-files-found: error
+
+      # Exercise the same packaging path used by published releases, but never upload
+      # this beta artifact to a release. This runs only on the baseline CI job.
+      - name: Verify release tag handling and beta packaging (no publishing)
+        if: matrix.paper_api_version == ''
+        shell: bash
+        run: bash .github/scripts/check-release-packaging.sh
