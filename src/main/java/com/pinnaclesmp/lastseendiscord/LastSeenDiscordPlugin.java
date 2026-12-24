@@ -14,6 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static net.kyori.adventure.text.Component.text;
+import static net.kyori.adventure.text.format.NamedTextColor.GOLD;
+import static net.kyori.adventure.text.format.NamedTextColor.GREEN;
+import static net.kyori.adventure.text.format.NamedTextColor.RED;
+import static net.kyori.adventure.text.format.NamedTextColor.YELLOW;
+
 public final class LastSeenDiscordPlugin extends JavaPlugin {
     private static final String ADMIN_PERMISSION = "lastseendiscord.admin";
     private static final DateTimeFormatter STATUS_TIME_FORMAT = DateTimeFormatter
@@ -107,13 +113,13 @@ public final class LastSeenDiscordPlugin extends JavaPlugin {
                     discordSyncService.reloadConfiguration();
                 } catch (IOException ex) {
                     restartScheduler();
-                    sender.sendMessage("§cConfig reloaded, but Discord runtime state could not be rebound. "
-                            + "Synchronization is disabled until state storage is fixed and the server is restarted.");
+                    sender.sendMessage(text("Config reloaded, but Discord runtime state could not be rebound. "
+                            + "Synchronization is disabled until state storage is fixed and the server is restarted.", RED));
                     getLogger().severe("Could not rebind Discord message state after config reload.");
                     return true;
                 }
                 restartScheduler();
-                sender.sendMessage("§aLastSeenDiscord config reloaded and validated.");
+                sender.sendMessage(text("LastSeenDiscord config reloaded and validated.", GREEN));
                 discordSyncService.requestSync("manual reload");
                 return true;
             }
@@ -121,7 +127,7 @@ public final class LastSeenDiscordPlugin extends JavaPlugin {
                 if (!requirePermission(sender, "lastseendiscord.sync")) {
                     return true;
                 }
-                sender.sendMessage("§aQueued a Discord sync.");
+                sender.sendMessage(text("Queued a Discord sync.", GREEN));
                 discordSyncService.requestSync("manual sync");
                 return true;
             }
@@ -136,14 +142,9 @@ public final class LastSeenDiscordPlugin extends JavaPlugin {
                 if (!requirePermission(sender, "lastseendiscord.test")) {
                     return true;
                 }
-                sender.sendMessage("§eTesting the Discord webhook without creating or changing any messages...");
-                discordSyncService.testWebhook(result -> {
-                    if (result.success()) {
-                        sender.sendMessage("§a" + result.message());
-                    } else {
-                        sender.sendMessage("§c" + result.message());
-                    }
-                });
+                sender.sendMessage(text("Testing the Discord webhook without creating or changing any messages...", YELLOW));
+                discordSyncService.testWebhook(result ->
+                        sender.sendMessage(CommandMessages.webhookTestResult(result.success(), result.message())));
                 return true;
             }
             case "reset" -> {
@@ -157,23 +158,23 @@ public final class LastSeenDiscordPlugin extends JavaPlugin {
                     return true;
                 }
                 if (args.length < 2 || !args[1].equalsIgnoreCase("confirm")) {
-                    sender.sendMessage("§cOnly use this after checking Discord and deleting any untracked duplicate page.");
-                    sender.sendMessage("§eTo continue: /" + label + " recover-create confirm");
+                    sender.sendMessage(text("Only use this after checking Discord and deleting any untracked duplicate page.", RED));
+                    sender.sendMessage(text("To continue: /" + label + " recover-create confirm", YELLOW));
                     return true;
                 }
 
                 try {
                     if (!discordSyncService.recoverAmbiguousCreate()) {
-                        sender.sendMessage("§eDiscord message creation is not currently paused.");
+                        sender.sendMessage(text("Discord message creation is not currently paused.", YELLOW));
                         return true;
                     }
                 } catch (IOException ex) {
-                    sender.sendMessage("§cCould not save the recovered Discord message state. Check the server log.");
+                    sender.sendMessage(text("Could not save the recovered Discord message state. Check the server log.", RED));
                     getLogger().severe("Could not clear the ambiguous Discord create state.");
                     return true;
                 }
 
-                sender.sendMessage("§aCleared the ambiguous create state and queued a Discord sync.");
+                sender.sendMessage(text("Cleared the ambiguous create state and queued a Discord sync.", GREEN));
                 discordSyncService.requestSync("manual ambiguous-create recovery");
                 return true;
             }
@@ -192,9 +193,9 @@ public final class LastSeenDiscordPlugin extends JavaPlugin {
         if (args.length < 3
                 || !args[1].equalsIgnoreCase("messages")
                 || !args[2].equalsIgnoreCase("confirm")) {
-            sender.sendMessage("§cThis forgets all tracked Discord page IDs but does not delete Discord messages.");
-            sender.sendMessage("§cReconcile or delete the old managed pages first, or the next sync may create duplicates.");
-            sender.sendMessage("§eTo continue: /" + label + " reset messages confirm");
+            sender.sendMessage(text("This forgets all tracked Discord page IDs but does not delete Discord messages.", RED));
+            sender.sendMessage(text("Reconcile or delete the old managed pages first, or the next sync may create duplicates.", RED));
+            sender.sendMessage(text("To continue: /" + label + " reset messages confirm", YELLOW));
             return true;
         }
 
@@ -202,49 +203,53 @@ public final class LastSeenDiscordPlugin extends JavaPlugin {
         try {
             result = discordSyncService.resetTrackedMessages();
         } catch (IOException ex) {
-            sender.sendMessage("§cCould not save the reset Discord message state. Check the server log.");
+            sender.sendMessage(text("Could not save the reset Discord message state. Check the server log.", RED));
             getLogger().severe("Could not reset tracked Discord message state.");
             return true;
         }
 
         switch (result.state()) {
             case SUCCESS -> {
-                sender.sendMessage("§aCleared " + result.clearedPages()
-                        + " tracked Discord page ID(s). No Discord messages were deleted.");
-                sender.sendMessage("§eRun /" + label + " sync when you are ready to create a fresh managed page set.");
+                sender.sendMessage(text("Cleared " + result.clearedPages()
+                        + " tracked Discord page ID(s). No Discord messages were deleted.", GREEN));
+                sender.sendMessage(text("Run /" + label + " sync when you are ready to create a fresh managed page set.", YELLOW));
             }
-            case BUSY -> sender.sendMessage("§cCannot reset message state while a sync, queue, or retry is active. "
-                    + "Check /" + label + " status and try again when it is idle.");
-            case STATE_UNAVAILABLE -> sender.sendMessage("§cDiscord runtime state is unavailable. Repair "
-                    + "message-state.json or its storage and restart the server before resetting.");
-            case UNCONFIGURED -> sender.sendMessage("§cA valid Discord webhook must be configured before resetting "
-                    + "tracked message state.");
-            case STALE_CONFIGURATION -> sender.sendMessage("§cDiscord webhook state changed. Run /" + label
-                    + " reload, check status, and try again.");
+            case BUSY -> sender.sendMessage(text("Cannot reset message state while a sync, queue, or retry is active. "
+                    + "Check /" + label + " status and try again when it is idle.", RED));
+            case STATE_UNAVAILABLE -> sender.sendMessage(text("Discord runtime state is unavailable. Repair "
+                    + "message-state.json or its storage and restart the server before resetting.", RED));
+            case UNCONFIGURED -> sender.sendMessage(text("A valid Discord webhook must be configured before resetting "
+                    + "tracked message state.", RED));
+            case STALE_CONFIGURATION -> sender.sendMessage(text("Discord webhook state changed. Run /" + label
+                    + " reload, check status, and try again.", RED));
         }
         return true;
     }
 
     private void sendStatus(CommandSender sender) {
         DiscordSyncService.SyncStatus status = discordSyncService.status();
-        sender.sendMessage("§6LastSeenDiscord synchronization status");
-        sender.sendMessage("§eState: §f" + status.state());
-        sender.sendMessage("§eWebhook configured: §f" + yesNo(status.configured())
-                + " §7| §eRuntime state: §f" + (status.runtimeStateUsable() ? "usable" : "unavailable"));
-        sender.sendMessage("§eTracked pages: §f" + status.trackedPages()
-                + " §7| §eCreate blocked: §f" + yesNo(status.createBlocked()));
-        sender.sendMessage("§eQueue: §f" + (status.queued() ? "pending" : "clear")
-                + " §7| §eWorker: §f" + (status.workerActive() ? "active" : "idle"));
-        sender.sendMessage("§eRetry: §f" + (status.retryScheduled()
+        sender.sendMessage(text("LastSeenDiscord synchronization status", GOLD));
+        sender.sendMessage(CommandMessages.statusField("State", status.state()));
+        sender.sendMessage(CommandMessages.statusPair(
+                "Webhook configured", yesNo(status.configured()),
+                "Runtime state", status.runtimeStateUsable() ? "usable" : "unavailable"));
+        sender.sendMessage(CommandMessages.statusPair(
+                "Tracked pages", Integer.toString(status.trackedPages()),
+                "Create blocked", yesNo(status.createBlocked())));
+        sender.sendMessage(CommandMessages.statusPair(
+                "Queue", status.queued() ? "pending" : "clear",
+                "Worker", status.workerActive() ? "active" : "idle"));
+        sender.sendMessage(CommandMessages.statusField("Retry", status.retryScheduled()
                 ? "waiting (attempt " + status.retryAttempt() + "/" + RetryPolicy.MAX_ATTEMPTS + ")"
                 : "none"));
-        sender.sendMessage("§eLast attempt: §f" + formatStatusTime(status.lastAttemptMillis())
-                + " §7| §eLast success: §f" + formatStatusTime(status.lastSuccessMillis()));
-        sender.sendMessage("§eLast result: §f" + status.lastResult());
+        sender.sendMessage(CommandMessages.statusPair(
+                "Last attempt", formatStatusTime(status.lastAttemptMillis()),
+                "Last success", formatStatusTime(status.lastSuccessMillis())));
+        sender.sendMessage(CommandMessages.statusField("Last result", status.lastResult()));
     }
 
     private void sendHelp(CommandSender sender, String label) {
-        sender.sendMessage("§6LastSeenDiscord commands");
+        sender.sendMessage(text("LastSeenDiscord commands", GOLD));
         addHelp(sender, label, "status", "Show synchronization and tracked-page status.", "lastseendiscord.status");
         addHelp(sender, label, "test", "Test the webhook without changing Discord messages.", "lastseendiscord.test");
         addHelp(sender, label, "sync", "Queue an immediate Discord update.", "lastseendiscord.sync");
@@ -257,7 +262,7 @@ public final class LastSeenDiscordPlugin extends JavaPlugin {
 
     private void addHelp(CommandSender sender, String label, String syntax, String description, String permission) {
         if (hasCommandPermission(sender, permission)) {
-            sender.sendMessage("§e/" + label + " " + syntax + " §7- " + description);
+            sender.sendMessage(CommandMessages.helpEntry(label, syntax, description));
         }
     }
 
@@ -338,7 +343,7 @@ public final class LastSeenDiscordPlugin extends JavaPlugin {
     }
 
     private void sendNoPermission(CommandSender sender) {
-        sender.sendMessage("§cYou do not have permission to use this command.");
+        sender.sendMessage(text("You do not have permission to use this command.", RED));
     }
 
     private String formatStatusTime(long timestampMillis) {
@@ -378,3 +383,4 @@ public final class LastSeenDiscordPlugin extends JavaPlugin {
         return getConfig();
     }
 }
+
